@@ -28,14 +28,12 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
     );
    List<Task> findByUser_Id(Long userId);
 
-List<Task> findByUser_IdAndPriorityOrderByDueDateAsc(
-        Long userId,
-        Priority priority
-);
+
   List<Task> findByStatusInAndDueDateLessThanEqual(
         Collection<TaskStatus> statuses,
         LocalDate dueDate
     );
+    List<Task> findByUser_IdAndPriority(Long userId, Priority priority);
 }
 
 

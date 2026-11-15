@@ -134,12 +134,12 @@ public Task getTaskById(Long taskId, Long userId) {
 }
 public List<Task> getTasksByPriority(Long userId, Priority priority) {
 
-    return taskRepository
-            .findByUser_IdAndPriorityOrderByDueDateAsc(
-                    userId,
-                    
-                    priority
-            );
+    List<Task> tasks =
+            taskRepository.findByUser_IdAndPriority(userId, priority);
+
+    return tasks.stream()
+            .sorted(dueDateSortingStrategy.getComparator())
+            .toList();
 }
 }
 

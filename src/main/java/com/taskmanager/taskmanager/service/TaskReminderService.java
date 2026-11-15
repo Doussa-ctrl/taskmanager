@@ -5,12 +5,14 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.taskmanager.taskmanager.enums.NotificationType;
 import com.taskmanager.taskmanager.enums.TaskStatus;
+import com.taskmanager.taskmanager.event.TaskReminderEvent;
 import com.taskmanager.taskmanager.model.Task;
 import com.taskmanager.taskmanager.repository.TaskRepository;
 import com.taskmanager.taskmanager.repository.NotificationRepository;
@@ -20,21 +22,21 @@ public class TaskReminderService {
 
     private final TaskRepository taskRepository;
     private final NotificationRepository notificationRepository;
-    private final NotificationService notificationService;
+    private final ApplicationEventPublisher eventPublisher;
 
     public TaskReminderService(
             TaskRepository taskRepository,
             NotificationRepository notificationRepository,
-            NotificationService notificationService) {
+            ApplicationEventPublisher eventPublisher) {
 
         this.taskRepository = taskRepository;
         this.notificationRepository = notificationRepository;
-        this.notificationService = notificationService;
+        this.eventPublisher = eventPublisher;
     }
 
     // Check task deadlines every day at 8 AM
   @Scheduled(
-    cron = "0 0 0 * * *",
+    cron = "0 * * * * *",
     zone = "Africa/Algiers"
 )
     @Transactional
@@ -77,13 +79,11 @@ public class TaskReminderService {
 
             // Prevent duplicate notifications
             boolean alreadyExists =
-    
-    notificationRepository.existsByUserAndTaskAndType(
-        task.getUser(),
-        task,
-        type
-    );
-    
+                notificationRepository.existsByUserAndTaskAndType(
+                    task.getUser(),
+                    task,
+                    type
+                );
 
             if (!alreadyExists) {
 
@@ -111,16 +111,17 @@ public class TaskReminderService {
                         break;
                 }
 
-                // Save notification
-                notificationService.createNotification(
-                    title,
-                    message,
-                    type,
-                    task.getUser(),
-                    task
+                // Publish event instead of creating notification directly
+                eventPublisher.publishEvent(
+                    new TaskReminderEvent(
+                        title,
+                        message,
+                        type,
+                        task.getUser(),
+                        task
+                    )
                 );
             }
         }
     }
 }
-
