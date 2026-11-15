@@ -1,6 +1,5 @@
 package com.taskmanager.taskmanager.config;
 
-
 import java.io.IOException;
 import java.util.Map;
 
@@ -23,10 +22,11 @@ public class OAuth2LoginSuccessHandler
         implements AuthenticationSuccessHandler {
 
     private final UserService userService;
-private final AdminService adminService;
-    public OAuth2LoginSuccessHandler(UserService userService,AdminService adminService) {
+    private final AdminService adminService;
+
+    public OAuth2LoginSuccessHandler(UserService userService, AdminService adminService) {
         this.userService = userService;
-       this.adminService =adminService;
+        this.adminService = adminService;
     }
 
     @Override
@@ -39,15 +39,16 @@ private final AdminService adminService;
         OAuth2AuthenticationToken token =
                 (OAuth2AuthenticationToken) authentication;
 
+        // ← تعديل 1: قراءة اسم المزوّد ("google" ← "GOOGLE")
+        String provider = token.getAuthorizedClientRegistrationId().toUpperCase();
+
         Map<String, Object> attributes =
                 token.getPrincipal().getAttributes();
 
-        String name = (String) attributes.get("name");
+        // ← تعديل 2: حُذف سطرا name و picture، وبقي email لفحص الـ Admin
         String email = (String) attributes.get("email");
-        String picture = (String) attributes.get("picture");
 
-
-       var adminOptional = adminService.findByEmail(email);
+        var adminOptional = adminService.findByEmail(email);
 
         if (adminOptional.isPresent()) {
 
@@ -57,14 +58,12 @@ private final AdminService adminService;
                     "loggedAdmin", admin);
 
             response.sendRedirect("/admin/dashboard");
-} else {
-    User user = userService.findOrCreateUser(
-        name, email, picture
-    );
+        } else {
+            // ← تعديل 3: تمرير المزوّد والـ attributes بدل name/email/picture
+            User user = userService.findOrCreateUser(provider, attributes);
 
-    request.getSession().setAttribute("loggedUser", user);
-    response.sendRedirect("/");
-}
+            request.getSession().setAttribute("loggedUser", user);
+            response.sendRedirect("/");
+        }
     }
 }
-
