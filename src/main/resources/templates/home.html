@@ -30,16 +30,21 @@
                 and make every day more productive.
             </p>
 
-            <div th:if="${user == null}">
-                <a class="google-login"
-                   th:href="@{/oauth2/authorization/google}">
-                    <span>G</span>
-                    Sign in with Google
-                </a>
-            </div>
+          <div th:if="${user == null}">
 
-        </div>
+    <a class="google-login"
+       th:href="@{/oauth2/authorization/google}">
+        <span>G</span>
+        Sign in with Google
+    </a>
 
+    <a class="google-login"
+       th:href="@{/oauth2/authorization/github}">
+        <span>GH</span>
+        Sign in with GitHub
+    </a>
+
+</div>
         <footer class="home-footer">
             Made for better days.
         </footer>

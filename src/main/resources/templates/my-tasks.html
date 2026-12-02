@@ -15,36 +15,25 @@
     <a class="add-task-btn" th:href="@{/tasks/new}">Add New Task</a>
 <hr>
 
-<form class="filter-form" th:action="@{/tasks/filter}" method="get">
 
-    <label>Filter by Priority:</label>
+<div class="sort-section">
 
-    <select name="priority">
+    <span class="sort-label">Sort Tasks By:</span>
 
-        <option value="HIGH"
-                th:selected="${selectedPriority == T(com.taskmanager.taskmanager.enums.Priority).HIGH}">
-            High
-        </option>
+    <a class="sort-btn"
+       th:classappend="${selectedSort == 'priority'} ? ' active' : ''"
+       th:href="@{/tasks(sortBy='priority')}">
+        Priority
+    </a>
 
-        <option value="MEDIUM"
-                th:selected="${selectedPriority == T(com.taskmanager.taskmanager.enums.Priority).MEDIUM}">
-            Medium
-        </option>
+    <a class="sort-btn"
+       th:classappend="${selectedSort == 'date'} ? ' active' : ''"
+       th:href="@{/tasks(sortBy='date')}">
+        Due Date
+    </a>
 
-        <option value="LOW"
-                th:selected="${selectedPriority == T(com.taskmanager.taskmanager.enums.Priority).LOW}">
-            Low
-        </option>
+</div>
 
-    </select>
-
-    <button type="submit">Filter</button>
-
-    <a th:href="@{/tasks}">Clear Filter</a>
-
-</form>
-
-<hr>
     <hr>
 
     <div class="empty-message" th:if="${#lists.isEmpty(tasks)}">

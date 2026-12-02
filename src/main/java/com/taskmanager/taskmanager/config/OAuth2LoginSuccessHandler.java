@@ -1,6 +1,8 @@
+
 package com.taskmanager.taskmanager.config;
 
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.Map;
 
 import org.springframework.security.core.Authentication;
@@ -14,6 +16,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import com.taskmanager.taskmanager.service.AdminService;
 import com.taskmanager.taskmanager.service.UserService;
+import com.taskmanager.taskmanager.service.GithubEmailService;
 import com.taskmanager.taskmanager.model.Admin;
 import com.taskmanager.taskmanager.model.User;
 
@@ -23,10 +26,16 @@ public class OAuth2LoginSuccessHandler
 
     private final UserService userService;
     private final AdminService adminService;
+    private final GithubEmailService githubEmailService;
 
-    public OAuth2LoginSuccessHandler(UserService userService, AdminService adminService) {
+    public OAuth2LoginSuccessHandler(
+            UserService userService,
+            AdminService adminService,
+            GithubEmailService githubEmailService) {
+
         this.userService = userService;
         this.adminService = adminService;
+        this.githubEmailService = githubEmailService;
     }
 
     @Override
@@ -39,31 +48,48 @@ public class OAuth2LoginSuccessHandler
         OAuth2AuthenticationToken token =
                 (OAuth2AuthenticationToken) authentication;
 
-        // ← تعديل 1: قراءة اسم المزوّد ("google" ← "GOOGLE")
-        String provider = token.getAuthorizedClientRegistrationId().toUpperCase();
+        String provider = token
+                .getAuthorizedClientRegistrationId()
+                .toUpperCase();
 
         Map<String, Object> attributes =
-                token.getPrincipal().getAttributes();
+                new HashMap<>(token.getPrincipal().getAttributes());
 
-        // ← تعديل 2: حُذف سطرا name و picture، وبقي email لفحص الـ Admin
         String email = (String) attributes.get("email");
 
-        var adminOptional = adminService.findByEmail(email);
+        // GitHub: retrieve email from API if missing
+        if ("GITHUB".equals(provider)
+                && (email == null || email.isBlank())) {
 
-        if (adminOptional.isPresent()) {
+            email = githubEmailService.getPrimaryEmail(token.getName());
 
-            Admin admin = adminOptional.get();
-
-            request.getSession().setAttribute(
-                    "loggedAdmin", admin);
-
-            response.sendRedirect("/admin/dashboard");
-        } else {
-            // ← تعديل 3: تمرير المزوّد والـ attributes بدل name/email/picture
-            User user = userService.findOrCreateUser(provider, attributes);
-
-            request.getSession().setAttribute("loggedUser", user);
-            response.sendRedirect("/");
+            // Add the retrieved email to attributes
+            attributes.put("email", email);
         }
+
+        // Check whether this account belongs to an admin
+        if (email != null && !email.isBlank()) {
+
+            var adminOptional = adminService.findByEmail(email);
+
+            if (adminOptional.isPresent()) {
+
+                Admin admin = adminOptional.get();
+
+                request.getSession().setAttribute(
+                        "loggedAdmin", admin);
+
+                response.sendRedirect("/admin/dashboard");
+                return;
+            }
+        }
+
+        // Create or retrieve normal user
+        User user = userService.findOrCreateUser(
+                provider, attributes);
+
+        request.getSession().setAttribute("loggedUser", user);
+
+        response.sendRedirect("/");
     }
 }

@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 
-import com.taskmanager.taskmanager.enums.Priority;
+
 import com.taskmanager.taskmanager.enums.TaskStatus;
 import com.taskmanager.taskmanager.model.Task;
 import com.taskmanager.taskmanager.model.User;
@@ -58,21 +58,26 @@ public class TaskController {
         return "redirect:/tasks";
     }
      @GetMapping
-    public String showTasks(HttpSession session, Model model) {
+public String showTasks(
+        @RequestParam(required = false, defaultValue = "default") String sortBy,
+        HttpSession session,
+        Model model) {
 
-        User user = (User) session.getAttribute("loggedUser");
+    User user = (User) session.getAttribute("loggedUser");
 
-        if (user == null) {
-            return "redirect:/";
-        }
-
-        model.addAttribute(
-                "tasks",
-                taskService.getTasks(user.getId())
-        );
-
-        return "my-tasks";
+    if (user == null) {
+        return "redirect:/";
     }
+
+    model.addAttribute(
+            "tasks",
+            taskService.getTasks(user.getId(), sortBy)
+    );
+
+    model.addAttribute("selectedSort", sortBy);
+
+    return "my-tasks";
+}
     @PostMapping("/status/{id}")
 public String changeStatus(
         @PathVariable Long id,
@@ -138,25 +143,5 @@ public String updateTask(
 
     return "redirect:/tasks";
 }
-@GetMapping("/filter")
-public String filterTasks(
-        @RequestParam Priority priority,
-        HttpSession session,
-        Model model) {
 
-    User user = (User) session.getAttribute("loggedUser");
-
-    if (user == null) {
-        return "redirect:/";
-    }
-
-    model.addAttribute(
-            "tasks",
-            taskService.getTasksByPriority(user.getId(), priority)
-    );
-
-    model.addAttribute("selectedPriority", priority);
-
-    return "my-tasks";
-}
 }

@@ -8,7 +8,7 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
-import com.taskmanager.taskmanager.enums.Priority;
+
 import com.taskmanager.taskmanager.enums.TaskStatus;
 import com.taskmanager.taskmanager.model.Task;
 import com.taskmanager.taskmanager.model.User;
@@ -67,20 +67,18 @@ public Task createTask(Task task, User user) {
 
     return taskRepository.save(task);
 }
- public List<Task> getTasks(Long userId) {
+ public List<Task> getTasks(Long userId, String sortBy) {
 
-    List<Task> tasks =
-            taskRepository.findByUser_Id(userId);
+        List<Task> tasks = taskRepository.findByUser_Id(userId);
 
-    return tasks.stream()
-            .sorted(
-                    prioritySortingStrategy.getComparator()
-                            .thenComparing(
-                                    dueDateSortingStrategy.getComparator()
-                            )
-            )
-            .toList();
-}
+        if ("priority".equals(sortBy)) {
+            return prioritySortingStrategy.sort(tasks);
+        } else if ("date".equals(sortBy)) {
+            return dueDateSortingStrategy.sort(tasks);
+        }
+
+        return tasks;
+    }
 public void changeTaskStatus(Long taskId, Long userId, TaskStatus status) {
 
     Task task = taskRepository.findById(taskId)
@@ -132,14 +130,6 @@ public Task getTaskById(Long taskId, Long userId) {
 
     return task;
 }
-public List<Task> getTasksByPriority(Long userId, Priority priority) {
 
-    List<Task> tasks =
-            taskRepository.findByUser_IdAndPriority(userId, priority);
-
-    return tasks.stream()
-            .sorted(dueDateSortingStrategy.getComparator())
-            .toList();
-}
 }
 

@@ -26,7 +26,16 @@ public class User {
     public void setId(Long id) {
         this.id = id;
     }
+@Column(name = "provider_id")
+private String providerId;
 
+public String getProviderId() {
+    return providerId;
+}
+
+public void setProviderId(String providerId) {
+    this.providerId = providerId;
+}
     private String name;
 
     public String getName() {
@@ -37,8 +46,8 @@ public class User {
         this.name = name;
     }
 
-    @Column(unique = true, nullable = false)
-    private String email;
+    @Column(unique = true, nullable = true)
+private String email;
 
     public String getEmail() {
         return email;
@@ -87,8 +96,7 @@ public void setTasks(List<Task> tasks) {
 }
 @Enumerated(EnumType.STRING)
 @Column(nullable = false)
-private AccountStatus accountStatus;
-
+private AccountStatus accountStatus = AccountStatus.ACTIVE;
 public AccountStatus getAccountStatus() {
     return accountStatus;
 }

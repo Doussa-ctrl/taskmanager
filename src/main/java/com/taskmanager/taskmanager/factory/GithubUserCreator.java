@@ -23,9 +23,9 @@ public class GithubUserCreator extends UserCreator {
         if (name == null || name.isBlank()) {
             name = login;
         }
-        if (email == null || email.isBlank()) {
-            email = login + "@users.noreply.github.com";
-        }
+       if (email != null && email.isBlank()) {
+    email = null;
+}
         return new UserInfo(name, email, (String) a.get("avatar_url"));
     }
 

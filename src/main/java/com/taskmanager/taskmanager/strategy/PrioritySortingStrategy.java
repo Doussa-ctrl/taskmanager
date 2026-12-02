@@ -1,6 +1,7 @@
 package com.taskmanager.taskmanager.strategy;
 
 import java.util.Comparator;
+import java.util.List;
 
 import org.springframework.stereotype.Component;
 
@@ -11,12 +12,13 @@ import com.taskmanager.taskmanager.model.Task;
 public class PrioritySortingStrategy implements TaskSortingStrategy {
 
     @Override
-    public Comparator<Task> getComparator() {
-
-        return Comparator.comparingInt(task -> {
-            if (task.getPriority() == Priority.HIGH) return 1;
-            if (task.getPriority() == Priority.MEDIUM) return 2;
-            return 3;
-        });
+    public List<Task> sort(List<Task> tasks) {
+        return tasks.stream()
+                .sorted(Comparator.comparingInt(task -> {
+                    if (task.getPriority() == Priority.HIGH) return 1;
+                    if (task.getPriority() == Priority.MEDIUM) return 2;
+                    return 3;
+                }))
+                .toList();
     }
 }

@@ -19,7 +19,47 @@ body.tasks-page {
     font-size: 32px;
     margin-bottom: 25px;
 }
+.sort-section {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 25px 0;
+    padding: 15px 0;
+}
 
+.sort-label {
+    font-size: 15px;
+    font-weight: 600;
+    color: #444;
+    margin-right: 5px;
+}
+
+.sort-btn {
+    display: inline-block;
+    padding: 10px 20px;
+    background-color: #ffffff;
+    color: #333;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.25s ease;
+}
+
+.sort-btn:hover {
+    background-color: #333;
+    color: white;
+    border-color: #333;
+    transform: translateY(-2px);
+}
+
+/* Selected sorting option */
+.sort-btn.active {
+    background-color: #333;
+    color: white;
+    border-color: #333;
+}
 /* Add Task */
 
 .add-task-btn {
