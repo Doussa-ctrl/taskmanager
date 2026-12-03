@@ -8,7 +8,6 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
-
 import com.taskmanager.taskmanager.enums.TaskStatus;
 import com.taskmanager.taskmanager.model.Task;
 import com.taskmanager.taskmanager.model.User;
@@ -77,7 +76,10 @@ public Task createTask(Task task, User user) {
             return dueDateSortingStrategy.sort(tasks);
         }
 
-        return tasks;
+        // الترتيب الافتراضي (كما في نسختي): الأولوية ثم تاريخ الاستحقاق
+        // الترتيب في Stream مستقر، لذا الترتيب بالتاريخ أولاً ثم بالأولوية يعطي النتيجة المطلوبة
+        return prioritySortingStrategy.sort(
+                dueDateSortingStrategy.sort(tasks));
     }
 public void changeTaskStatus(Long taskId, Long userId, TaskStatus status) {
 
@@ -130,6 +132,4 @@ public Task getTaskById(Long taskId, Long userId) {
 
     return task;
 }
-
 }
-
